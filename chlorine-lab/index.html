@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>氯气实验室制备 · 模拟实验室</title>
+<style>
+:root{
+  --bg:#f4f6ef; --surface:#ffffff; --surface2:#eef2e4; --ink:#18251a; --muted:#5a6b5d; --line:#d9e0cf;
+  --green:#4d7c0f; --green2:#65a30d; --lime:#a3b81c; --gas:#d4e157; --gas2:#c0ca33;
+  --amber:#b45309; --red:#b91c1c; --blue:#1d4ed8; --teal:#0f766e;
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1510; --surface:#1a231b; --surface2:#222e23; --ink:#e8efe6; --muted:#a8b8aa; --line:#334233; --green:#a3e635; --green2:#84cc16; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+a{color:var(--green)}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+/* header */
+.hero{padding:22px 0 6px}
+.hero-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:12px;letter-spacing:.06em;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted)}
+.pill strong{color:var(--green)}
+h1{font-size:32px;line-height:1.15;margin:12px 0 8px;letter-spacing:-.02em}
+@media(min-width:700px){h1{font-size:44px}}
+h1 em{font-style:normal;color:var(--green);background:linear-gradient(transparent 62%, #e6f0b8 62%)}
+@media(prefers-color-scheme:dark){h1 em{background:linear-gradient(transparent 62%, #3a4a1a 62%)}}
+.lead{color:var(--muted);font-size:16px;max-width:720px;margin:0}
+.equation{margin:16px 0;padding:14px 16px;background:var(--ink);color:#eef6e6;border-radius:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.equation .formula{font-size:17px;font-weight:700;letter-spacing:.02em}
+.equation .formula sub{font-size:.65em}
+.equation .cond{font-size:13px;opacity:.85;text-align:right}
+.equation .cond b{color:#d9f99d}
+/* layout */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:14px}
+.lab-head{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.lab-head h2{margin:0;font-size:18px}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.stat{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
+.stat b{color:var(--green)}
+.bench{background:linear-gradient(180deg,#f8faf2,#edf2df);padding:8px 4px 0}
+@media(prefers-color-scheme:dark){.bench{background:linear-gradient(180deg,#1e2a1e,#162016)}}
+.bench svg{width:100%;height:auto;display:block}
+.controls{display:grid;gap:0;border-top:1px solid var(--line)}
+@media(min-width:820px){.controls{grid-template-columns:1.15fr .85fr}}
+.ctrl{padding:16px}
+.ctrl + .ctrl{border-top:1px solid var(--line)}
+@media(min-width:820px){.ctrl + .ctrl{border-top:none;border-left:1px solid var(--line)}}
+.ctrl h3{margin:0 0 10px;font-size:15px}
+.stepbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;text-align:left;display:flex;gap:8px;align-items:center}
+.btn .n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:13px}
+.btn.done{border-color:var(--green2);background:#f0f7d8}
+@media(prefers-color-scheme:dark){.btn.done{background:#2a3a1a}}
+.btn.done .n{background:var(--green);color:#fff}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.warn{border-color:#f59e0b}
+.btn:disabled{opacity:.55}
+.sliderrow{margin:14px 0 4px}
+.sliderrow label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.sliderrow label b{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--green);height:36px}
+.log{background:#101a10;color:#d1e7c8;border-radius:12px;padding:12px 14px;font-size:13.5px;min-height:118px}
+.log p{margin:0 0 6px}
+.log p:last-child{margin:0}
+.log .t{color:#a3e635;font-weight:700}
+.log .warn{color:#fbbf24}
+.progress{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}
+.progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--lime),var(--gas2));transition:width .5s}
+.hint{font-size:13px;color:var(--muted)}
+/* sections */
+.sec{margin-top:26px}
+.sec h2{font-size:22px;margin:0 0 6px}
+.sec p.sub{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c2{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p,.card li{font-size:14.5px;color:var(--muted)}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card li{margin:4px 0}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border-radius:999px;margin-bottom:8px}
+.tag.g{background:#ecfccb;color:#3f6212}.tag.a{background:#fef3c7;color:#92400e}.tag.b{background:#dbeafe;color:#1e40af}.tag.r{background:#fee2e2;color:#991b1b}
+@media(prefers-color-scheme:dark){.tag.g{background:#2e4212;color:#bef264}.tag.a{background:#422f08;color:#fcd34d}.tag.b{background:#172f5a;color:#93c5fd}.tag.r{background:#451a1a;color:#fca5a5}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.flow span{background:var(--surface2);border:1px solid var(--line);padding:6px 9px;border-radius:999px;font-size:13px;font-weight:600}
+.flow i{color:var(--muted);font-style:normal}
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q p{font-weight:700;margin:0 0 8px;font-size:15px}
+.opts{display:grid;gap:8px}
+@media(min-width:640px){.opts{grid-template-columns:1fr 1fr}}
+.opt{min-height:44px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.opt.correct{border-color:var(--green);background:#ecfccb;color:#1a2e05;font-weight:700}
+.opt.wrong{border-color:var(--red);background:#fee2e2}
+@media(prefers-color-scheme:dark){.opt.correct{background:#2e4212;color:#ecfccb}.opt.wrong{background:#451a1a}}
+.fb{font-size:13.5px;margin-top:8px;display:none}
+.fb.show{display:block}
+.score{font-weight:800;color:var(--green)}
+.footer{margin-top:28px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;font-size:13.5px;color:var(--muted);background:var(--surface)}
+/* svg animations */
+.bubble{opacity:0}
+.producing .bubble{opacity:.9;animation:rise 1.6s infinite ease-in}
+.producing .bubble:nth-child(2){animation-delay:.4s}.producing .bubble:nth-child(3){animation-delay:.8s}.producing .bubble:nth-child(4){animation-delay:.2s}.producing .bubble:nth-child(5){animation-delay:1s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+.flowdot{opacity:0}
+.producing .flowdot{opacity:.95;animation:flowmove 2.8s infinite linear}
+.flowdot.d2{animation-delay:.9s}.flowdot.d3{animation-delay:1.8s}
+@keyframes flowmove{0%{transform:translateX(0)}100%{transform:translateX(340px)}}
+@media(prefers-reduced-motion: reduce){.bubble,.flowdot{animation:none!important}}
+#flame{transform-origin:200px 318px;transition:transform .4s, opacity .4s}
+#gasFill{transition:height .6s, y .6s}
+#flaskGas{transition:opacity .6s}
+#paper{transition:fill .5s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top"><span class="pill">高一化学 · 氯及其化合物</span><span class="pill">虚拟实验 · <strong>不用真做危险实验</strong></span><span class="pill">手机 / 微信可直接打开</span></div>
+    <h1>氯气实验室制备<br><em>模拟实验室</em></h1>
+    <p class="lead">在通风橱里，用二氧化锰和浓盐酸加热制取氯气。你来亲手走完每一步：查气密性、加酸、加热、净化、收集、验满、吸收尾气——顺序错了，实验就会提醒你。</p>
+    <div class="equation">
+      <div class="formula">MnO<sub>2</sub> + 4HCl（浓） &nbsp;→&nbsp; MnCl<sub>2</sub> + Cl<sub>2</sub>↑ + 2H<sub>2</sub>O</div>
+      <div class="cond">条件：<b>加热 △</b><br>氧化剂 MnO<sub>2</sub> · 还原剂 浓盐酸</div>
+    </div>
+  </header>
+
+  <!-- SIMULATION -->
+  <section class="lab" aria-label="模拟实验台">
+    <div class="lab-head">
+      <h2>🧪 实验台 · 按顺序操作</h2>
+      <div class="status">
+        <span class="stat">温度 <b id="stTemp">20°C</b></span>
+        <span class="stat">浓盐酸 <b id="stAcid">0 mL</b></span>
+        <span class="stat">已收集 Cl<sub>2</sub> <b id="stCl2">0%</b></span>
+      </div>
+    </div>
+
+    <div class="bench">
+      <svg viewBox="0 0 820 360" role="img" aria-label="氯气制备装置图：圆底烧瓶加热，经饱和食盐水和浓硫酸洗气后向上排空气收集，尾气通入氢氧化钠溶液">
+        <!-- bench -->
+        <rect x="0" y="338" width="820" height="22" fill="#8a7a5f"/>
+        <rect x="0" y="338" width="820" height="4" fill="#6b5d47"/>
+        <!-- labels bg -->
+        <!-- stand -->
+        <rect x="118" y="70" width="8" height="268" fill="#64748b"/><rect x="82" y="330" width="110" height="10" rx="3" fill="#64748b"/>
+        <rect x="118" y="205" width="72" height="7" fill="#64748b"/>
+        <!-- funnel -->
+        <path d="M168 62 L232 62 L212 108 L212 138 L188 138 L188 108 Z" fill="#e0f2fe" stroke="#475569" stroke-width="2"/>
+        <rect x="196" y="42" width="8" height="22" fill="#94a3b8"/>
+        <rect id="acidInFunnel" x="176" y="78" width="48" height="14" rx="4" fill="#fde68a" opacity="0.9"/>
+        <text x="200" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">分液漏斗</text>
+        <text x="200" y="52" text-anchor="middle" font-size="11" fill="#64748b">浓盐酸</text>
+        <!-- flask -->
+        <circle cx="200" cy="252" r="62" fill="#f0f9ff" stroke="#475569" stroke-width="2.5"/>
+        <rect x="184" y="138" width="32" height="58" fill="#f0f9ff" stroke="#475569" stroke-width="2.5"/>
+        <clipPath id="flaskClip"><circle cx="200" cy="252" r="58"/></clipPath>
+        <g clip-path="url(#flaskClip)">
+          <rect x="142" y="262" width="116" height="52" fill="#292524"/>
+          <rect x="142" y="252" width="116" height="16" fill="#facc15" opacity="0.85"/>
+          <rect id="flaskGas" x="142" y="196" width="116" height="118" fill="#d9f99d" opacity="0"/>
+          <g id="bubbles">
+            <circle class="bubble" cx="178" cy="282" r="5" fill="#fef08a"/><circle class="bubble" cx="198" cy="288" r="4" fill="#fef08a"/><circle class="bubble" cx="218" cy="280" r="6" fill="#fef08a"/><circle class="bubble" cx="188" cy="292" r="3.5" fill="#fff"/><circle class="bubble" cx="210" cy="294" r="3.5" fill="#fff"/>
+          </g>
+        </g>
+        <text x="200" y="258" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">MnO₂</text>
+        <text x="92" y="252" font-size="13" font-weight="700">圆底烧瓶</text>
+        <!-- lamp -->
+        <g id="lamp"><ellipse id="flame" cx="200" cy="322" rx="14" ry="16" fill="#f97316" opacity="0"/><path d="M188 338 h24 l-4 -12 h-16 Z" fill="#334155"/><rect x="194" y="312" width="12" height="8" fill="#facc15"/></g>
+        <text x="200" y="356" text-anchor="middle" font-size="11" fill="#64748b">酒精灯</text>
+        <!-- tube to wash bottles -->
+        <path d="M216 150 H360 V218" fill="none" stroke="#475569" stroke-width="3"/>
+        <path d="M410 218 V150 H500 V218" fill="none" stroke="#475569" stroke-width="3"/>
+        <path d="M550 218 V165 H648 V230" fill="none" stroke="#475569" stroke-width="3"/>
+        <g id="flowDots"><circle class="flowdot" cx="230" cy="150" r="5" fill="#a3b81c"/><circle class="flowdot d2" cx="230" cy="150" r="5" fill="#a3b81c"/><circle class="flowdot d3" cx="230" cy="150" r="5" fill="#a3b81c"/></g>
+        <!-- wash bottle A -->
+        <rect x="352" y="218" width="66" height="104" rx="8" fill="#f0f9ff" stroke="#475569" stroke-width="2"/>
+        <rect x="352" y="272" width="66" height="50" rx="8" fill="#bae6fd" opacity="0.8"/>
+        <text x="385" y="210" text-anchor="middle" font-size="12" font-weight="700">洗气瓶 A</text>
+        <text x="385" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">饱和食盐水</text>
+        <text x="385" y="312" text-anchor="middle" font-size="10" fill="#475569">除 HCl</text>
+        <!-- wash bottle B -->
+        <rect x="492" y="218" width="66" height="104" rx="8" fill="#f0f9ff" stroke="#475569" stroke-width="2"/>
+        <rect x="492" y="282" width="66" height="40" rx="8" fill="#e9d5ff" opacity="0.65"/>
+        <text x="525" y="210" text-anchor="middle" font-size="12" font-weight="700">洗气瓶 B</text>
+        <text x="525" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#6b21a8">浓硫酸</text>
+        <text x="525" y="314" text-anchor="middle" font-size="10" fill="#475569">干燥除水</text>
+        <!-- collection bottle -->
+        <rect x="622" y="230" width="62" height="98" rx="6" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
+        <rect id="gasFill" x="626" y="324" width="54" height="0" fill="#cddc39" opacity="0.85"/>
+        <text x="653" y="222" text-anchor="middle" font-size="12" font-weight="700">集气瓶</text>
+        <text x="653" y="352" text-anchor="middle" font-size="10" fill="#64748b">向上排空气法 · 导管插到瓶底</text>
+        <!-- test paper -->
+        <rect id="paper" x="690" y="236" width="18" height="30" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+        <text x="699" y="282" text-anchor="middle" font-size="10" fill="#64748b">验满试纸</text>
+        <!-- NaOH tail -->
+        <path d="M684 246 H742 V292" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="5 4"/>
+        <path d="M724 292 h52 l-6 36 h-40 Z" fill="#f0f9ff" stroke="#475569" stroke-width="2"/>
+        <path d="M727 306 h46 l-3 22 h-40 Z" fill="#bbf7d0" opacity="0.9"/>
+        <text x="750" y="284" text-anchor="middle" font-size="12" font-weight="700">尾气吸收</text>
+        <text x="750" y="352" text-anchor="middle" font-size="10" fill="#64748b">NaOH 溶液</text>
+        <!-- fume hood hint -->
+        <rect x="10" y="10" width="118" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b"/>
+        <text x="69" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">⚠ 通风橱内操作</text>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <h3>操作面板 — 必须按 1 → 5 的顺序</h3>
+        <div class="stepbtns">
+          <button class="btn" id="btnCheck"><span class="n">1</span>检查气密性</button>
+          <button class="btn" id="btnAcid"><span class="n">2</span>打开漏斗 · 加酸</button>
+          <button class="btn primary" id="btnHeat"><span class="n">3</span>点燃酒精灯加热</button>
+          <button class="btn" id="btnVerify"><span class="n">4</span>验满（淀粉-KI试纸）</button>
+          <button class="btn warn" id="btnStop"><span class="n">5</span>熄灯 · 结束实验</button>
+          <button class="btn" id="btnReset"><span class="n">↺</span>重置实验</button>
+        </div>
+        <div class="sliderrow">
+          <label><span>分液漏斗开度（加酸速度）</span><b id="acidVal">0 mL</b></label>
+          <input type="range" id="acidRange" min="0" max="40" value="0" step="5">
+        </div>
+        <div class="sliderrow">
+          <label><span>加热温度</span><b id="tempVal">20°C · 未加热</b></label>
+          <input type="range" id="tempRange" min="20" max="180" value="20" step="10">
+        </div>
+        <div class="progress" aria-label="收集进度"><i id="progBar"></i></div>
+        <p class="hint" id="progHint">收集进度 0% — 集气瓶里黄绿色越深，说明 Cl₂ 越多。导管要伸到瓶底，因为 Cl₂ 密度比空气大，会沉在下面。</p>
+      </div>
+      <div class="ctrl">
+        <h3>📝 实验日志（你的观察记录）</h3>
+        <div class="log" id="log">
+          <p><span class="t">准备</span> 装置已搭好：烧瓶里有黑色 MnO₂ 粉末。真实实验中氯气有毒，这套模拟不会产生任何真实气体。</p>
+          <p>先点「1 检查气密性」，再加酸、加热。跳步操作会被拦住并说明原因。</p>
+        </div>
+        <p class="hint" style="margin-top:10px">小提示：温度太低反应很慢；温度拉满、酸又加得太猛，气流会冲得太快，洗气和收集都来不及——和真实实验一样，要温和加热、缓慢加酸。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY SEQUENCE -->
+  <section class="sec">
+    <h2>气体要过两道关：净化顺序不能反</h2>
+    <p class="sub">刚生成的氯气里混着氯化氢和水蒸气。顺序反了，最后一步的饱和食盐水会把水汽又带回来，干燥就白做了。</p>
+    <div class="card">
+      <div class="flow"><span>混合气：Cl₂ + HCl + H₂O(g)</span><i>→</i><span>① 饱和食盐水 · 除 HCl</span><i>→</i><span>② 浓硫酸 · 除 H₂O</span><i>→</i><span>纯净干燥的 Cl₂</span></div>
+      <ul>
+        <li><b>为什么饱和食盐水能除 HCl、又不吃掉 Cl₂？</b> HCl 极易溶于水；食盐水里 Cl⁻ 浓度高，会抑制 Cl₂ 在水中的溶解，所以 Cl₂ 损失很少。</li>
+        <li><b>为什么不能用普通水洗？</b> Cl₂ 也会较多地溶于水（新制氯水就是这么来的），会白白损失产品。</li>
+        <li><b>洗气时长进短出：</b>导管要插到液面以下，让气体鼓泡通过液体，接触才充分。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>四个关键问题，一次讲清</h2>
+    <div class="grid c2">
+      <div class="card"><span class="tag g">收集方法</span><h3>为什么用向上排空气法？</h3><p>Cl₂ 密度比空气大（相对分子质量 71，空气约 29），会下沉；又能溶于水、与水反应，所以<strong>不能用排水法</strong>。导管伸到集气瓶底部，黄绿色气体从下往上把空气挤出去。</p><p>如果硬要用排水法改进版，可以用<strong>排饱和食盐水法</strong>收集——这是考试常考的变式。</p></div>
+      <div class="card"><span class="tag b">验满方法</span><h3>瓶口变蓝，才算满</h3><p>把<strong>湿润的淀粉-KI 试纸</strong>放在瓶口，Cl₂ 把 I⁻ 氧化成 I₂，I₂ 遇淀粉变蓝，说明气体已溢到瓶口、瓶内已满。</p><p>反应：Cl₂ + 2KI → 2KCl + I₂。也可用湿润的蓝色石蕊试纸——先变红、后褪色。</p></div>
+      <div class="card"><span class="tag a">尾气处理</span><h3>多余的氯气去哪了？</h3><p>Cl₂ 有毒，绝不能直接排到空气中。多余气体通入 <strong>NaOH 溶液</strong>吸收：</p><p style="font-weight:700;color:var(--ink)">Cl₂ + 2NaOH → NaCl + NaClO + H₂O</p><p>这也是工业制漂白液的原理。注意：吸收时要防倒吸。</p></div>
+      <div class="card"><span class="tag r">安全红线</span><h3>真实实验必须守住的</h3><ul><li>全程在<strong>通风橱</strong>内操作，氯气有强烈刺激性、有毒</li><li>先查气密性，再加药品；先撤导管/停止加热的顺序不能乱，防止倒吸</li><li>浓盐酸、浓硫酸都有强腐蚀性，戴护目镜和手套</li><li>实验结束先熄酒精灯，待装置冷却、余气被吸收后再拆</li></ul></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="sec">
+    <h2>练一练：你真的会了吗？ <span class="score" id="score"></span></h2>
+    <p class="sub">点选项立刻判对错。4 题全对，说明这节实验课的核心你已经拿下了。</p>
+    <div class="quiz" id="quiz">
+      <div class="q" data-a="1"><p>1. 实验室制 Cl₂ 时，除去混有的 HCl 应选用哪种试剂？</p><div class="opts"><button class="opt">蒸馏水</button><button class="opt">饱和食盐水</button><button class="opt">NaOH 溶液</button><button class="opt">浓硫酸</button></div><p class="fb">✅ 对。饱和食盐水溶解 HCl，又因 Cl⁻ 浓度高抑制 Cl₂ 溶解。NaOH 会把 Cl₂ 一起吸收掉。</p></div>
+      <div class="q" data-a="2"><p>2. 净化装置的正确连接顺序是？</p><div class="opts"><button class="opt">先浓硫酸，后饱和食盐水</button><button class="opt">只用浓硫酸一步就行</button><button class="opt">先饱和食盐水，后浓硫酸</button><button class="opt">两个顺序都一样</button></div><p class="fb">✅ 对。最后一步必须是干燥，否则气体经过水溶液又会带上水蒸气。</p></div>
+      <div class="q" data-a="0"><p>3. 下列哪种方法适合收集 Cl₂？</p><div class="opts"><button class="opt">向上排空气法</button><button class="opt">排水法</button><button class="opt">向下排空气法</button><button class="opt">直接敞口放着</button></div><p class="fb">✅ 对。Cl₂ 密度大于空气且溶于水，所以向上排空气法（或排饱和食盐水法）。</p></div>
+      <div class="q" data-a="3"><p>4. 验满时，湿润淀粉-KI 试纸变蓝，是因为生成了什么？</p><div class="opts"><button class="opt">KCl</button><button class="opt">HCl</button><button class="opt">O₂</button><button class="opt">I₂（碘单质）</button></div><p class="fb">✅ 对。Cl₂ + 2KI → 2KCl + I₂，I₂ 遇淀粉变蓝色。</p></div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <strong>课后一句话总结：</strong>制取看反应（MnO₂ + 浓盐酸加热），净化看顺序（先除 HCl、后干燥），收集看性质（密度大、溶于水），安全看尾气（NaOH 吸收）。把这四句记住，这道实验题就不丢分。<br>
+    本页为虚拟模拟，不涉及任何真实药品操作；真实实验请在老师指导下、于通风橱内进行。
+  </div>
+</div>
+
+<script>
+(function(){
+  var S={checked:false, acid:0, heating:false, temp:20, cl2:0, verified:false, done:false, fastWarned:false};
+  var log=document.getElementById('log');
+  var svgWrap=document.querySelector('.bench');
+  function addLog(html, warn){
+    var p=document.createElement('p'); if(warn) p.className='warn'; p.innerHTML=html; log.appendChild(p); log.scrollTop=log.scrollHeight;
+  }
+  function sync(){
+    document.getElementById('stTemp').textContent=S.temp+'°C';
+    document.getElementById('stAcid').textContent=S.acid+' mL';
+    document.getElementById('stCl2').textContent=Math.floor(S.cl2)+'%';
+    document.getElementById('progBar').style.width=S.cl2+'%';
+    document.getElementById('acidVal').textContent=S.acid+' mL';
+    document.getElementById('tempVal').textContent=S.temp+'°C · '+(S.heating?(S.temp<60?'太凉，反应很慢':S.temp>150?'太猛！气流过冲':'温和加热中'):'未加热');
+    var gf=document.getElementById('gasFill'); var h=S.cl2*0.94; gf.setAttribute('height',h); gf.setAttribute('y',324-h);
+    document.getElementById('flaskGas').setAttribute('opacity', Math.min(0.55, S.cl2/140));
+    var fl=document.getElementById('flame'); var sc=S.heating? (0.5+S.temp/160):0; fl.style.transform='scale('+sc+')'; fl.style.opacity=S.heating?0.95:0;
+    var producing=S.heating && S.acid>0 && S.checked && S.cl2<100;
+    svgWrap.classList.toggle('producing', producing);
+    if(S.cl2>=50 && S.cl2<100) document.getElementById('progHint').textContent='收集进度 '+Math.floor(S.cl2)+'% — 黄绿色已过半。把湿润淀粉-KI 试纸放到瓶口附近，准备验满。';
+    if(S.cl2>=100) document.getElementById('progHint').textContent='收集进度 100% — 集气瓶已充满黄绿色 Cl₂，现在点「4 验满」。';
+  }
+  document.getElementById('btnCheck').addEventListener('click',function(){
+    if(S.checked){addLog('<span class="t">气密性</span> 已经检查过了，装置不漏气，放心往下走。');return;}
+    S.checked=true; this.classList.add('done');
+    addLog('<span class="t">✓ 气密性良好</span> 手捂烧瓶、导管口有气泡，松手后形成一段水柱——装置不漏气。这一步跳过，后面生成的气体全会漏光。');
+    sync();
+  });
+  var acidRange=document.getElementById('acidRange');
+  acidRange.addEventListener('input',function(){ S.acid=+this.value; sync(); });
+  document.getElementById('btnAcid').addEventListener('click',function(){
+    if(!S.checked){addLog('⚠ 顺序错误：还没查气密性就加酸，万一漏气就白做了。先点第 1 步。',true);return;}
+    if(S.acid===0){ S.acid=25; acidRange.value=25; }
+    this.classList.add('done');
+    addLog('<span class="t">✓ 已加入浓盐酸 '+S.acid+' mL</span> 酸液顺着漏斗流到 MnO₂ 上。注意：稀盐酸不行，必须是浓盐酸——Cl⁻ 浓度够高，还原性才够强。');
+    sync();
+  });
+  var tempRange=document.getElementById('tempRange');
+  tempRange.addEventListener('input',function(){ S.temp=+this.value; if(S.heating) sync(); });
+  document.getElementById('btnHeat').addEventListener('click',function(){
+    if(!S.checked){addLog('⚠ 先查气密性，再加热。漏气的装置加热只会把氯气放进通风橱里。',true);return;}
+    if(S.acid===0){addLog('⚠ 烧瓶里还没有浓盐酸，干烧 MnO₂ 不会产生氯气。先完成第 2 步加酸。',true);return;}
+    S.heating=true; if(S.temp<80){S.temp=110; tempRange.value=110;}
+    this.classList.add('done');
+    addLog('<span class="t">🔥 开始加热</span> 液体上方出现黄绿色，气泡冒出：MnO₂ 把浓盐酸氧化成了 Cl₂。气体依次鼓泡通过饱和食盐水（除 HCl）和浓硫酸（干燥）。');
+    sync();
+  });
+  document.getElementById('btnVerify').addEventListener('click',function(){
+    if(S.cl2<85){addLog('⚠ 还没满（现在只有 '+Math.floor(S.cl2)+'%）：试纸不变色。继续温和加热，等黄绿色充满集气瓶再验。',true);return;}
+    S.verified=true; this.classList.add('done');
+    document.getElementById('paper').setAttribute('fill','#2563eb');
+    addLog('<span class="t">✓ 验满成功！</span> 瓶口的湿润淀粉-KI 试纸变蓝——Cl₂ 把 I⁻ 氧化成 I₂，I₂ 遇淀粉变蓝。说明整瓶已经集满。');
+    sync();
+  });
+  document.getElementById('btnStop').addEventListener('click',function(){
+    if(!S.verified){addLog('⚠ 还没验满就结束？先收集满并验满，再走收尾流程。',true);return;}
+    S.heating=false; S.done=true; this.classList.add('done');
+    svgWrap.classList.remove('producing');
+    addLog('<span class="t">✓ 实验结束</span> 已熄灭酒精灯，多余氯气全部通入 NaOH 溶液吸收（Cl₂ + 2NaOH → NaCl + NaClO + H₂O），没有一丝排到空气里。盖好毛玻璃片，黄绿色这瓶就是你的成果。🎉');
+    sync();
+  });
+  document.getElementById('btnReset').addEventListener('click',function(){
+    S={checked:false,acid:0,heating:false,temp:20,cl2:0,verified:false,done:false,fastWarned:false};
+    acidRange.value=0; tempRange.value=20;
+    document.querySelectorAll('.btn').forEach(function(b){b.classList.remove('done')});
+    document.getElementById('paper').setAttribute('fill','#ffffff');
+    log.innerHTML='<p><span class="t">已重置</span> 新一套装置搭好了：黑色 MnO₂ 在烧瓶里等你。从第 1 步重新开始。</p>';
+    sync();
+  });
+  setInterval(function(){
+    if(S.heating && S.acid>0 && S.checked && !S.done && S.cl2<100){
+      var rate=(S.temp-40)/55; if(rate<0.15) rate=0.15;
+      if(S.temp>150 && !S.fastWarned){S.fastWarned=true; addLog('⚠ 加热太猛：气流冲得太快，洗气瓶里来不及充分除杂，集气瓶也容易冲散。把温度调回 90–130°C。',true);}
+      S.cl2=Math.min(100, S.cl2+rate);
+      if(S.cl2>=100) addLog('<span class="t">观察</span> 集气瓶已完全变成黄绿色，看不到瓶底的白衬纸了——可以验满了（点第 4 步）。');
+      sync();
+    }
+  },600);
+  sync();
+  // quiz
+  var answered=0, correct=0, total=document.querySelectorAll('.q').length;
+  document.querySelectorAll('.q').forEach(function(q){
+    var a=+q.getAttribute('data-a'); var fb=q.querySelector('.fb'); var done=false;
+    q.querySelectorAll('.opt').forEach(function(btn,idx){
+      btn.addEventListener('click',function(){
+        if(done) return; done=true; answered++;
+        if(idx===a){btn.classList.add('correct'); correct++; fb.style.display='block'; fb.classList.add('show');}
+        else{btn.classList.add('wrong'); q.querySelectorAll('.opt')[a].classList.add('correct'); fb.innerHTML='❌ 这题答错了，正确答案已标绿。'+fb.innerHTML.replace('✅ 对。',''); fb.classList.add('show'); fb.style.display='block';}
+        if(answered===total) document.getElementById('score').textContent='· 得分 '+correct+' / '+total+(correct===total?'，满分！':'，错题回看上面的解析再想想');
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
